@@ -1,0 +1,17 @@
+{
+  "preset": "pixel_a10",
+  "ambientAod": {
+    "enabled": true,
+    "timeoutMs": 12000,
+    "scrimAlpha": 0.86,
+    "brightnessFloor": 0.03,
+    "pickupToAod": true
+  },
+  "splashLayers": {
+    "enabled": true,
+    "backgroundMode": "custom",
+    "customBackgroundColor": "#EDF6FF",
+    "foregroundScale": 1.0,
+    "lifetimeMs": 1100
+  }
+}

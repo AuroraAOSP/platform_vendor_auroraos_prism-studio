@@ -1,0 +1,13 @@
+{
+  "id": "kyant-liquid-glass",
+  "name": "Kyant Liquid Glass",
+  "version": 1,
+  "engineMinVersion": 1,
+  "capabilities": [
+    "archetype.layout.v1",
+    "motion.vm.v1",
+    "editor.properties.v1"
+  ],
+  "author": "AuroraOS",
+  "license": "Apache-2.0"
+}

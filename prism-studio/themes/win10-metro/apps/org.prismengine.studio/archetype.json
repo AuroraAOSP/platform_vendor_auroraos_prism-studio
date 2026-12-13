@@ -1,0 +1,120 @@
+{
+  "shell": "panorama_pivot",
+  "collection": "tile_grid",
+  "controls": "angular_flat",
+  "overlays": "full_bleed_band",
+  "slots": {
+    "Toggle": {
+      "type": "LayeredTile",
+      "children": [
+        {
+          "type": "@icon",
+          "alignment": "Center",
+          "size": 32
+        },
+        {
+          "type": "@subtitle",
+          "alignment": "TopStart",
+          "maxLines": 1
+        },
+        {
+          "type": "@title",
+          "alignment": "BottomStart",
+          "maxLines": 2
+        }
+      ],
+      "padding": 10,
+      "fill": "CheckedAccent"
+    },
+    "Action": {
+      "type": "LayeredTile",
+      "children": [
+        {
+          "type": "@icon",
+          "alignment": "Center",
+          "size": 28
+        },
+        {
+          "type": "@value",
+          "alignment": "TopEnd",
+          "maxLines": 2
+        },
+        {
+          "type": "@title",
+          "alignment": "BottomStart",
+          "maxLines": 2
+        }
+      ],
+      "padding": 10
+    },
+    "Slider": {
+      "type": "Column",
+      "children": [
+        {
+          "type": "Row",
+          "children": [
+            {
+              "type": "@title",
+              "weight": 1,
+              "maxLines": 1
+            },
+            {
+              "type": "@value",
+              "maxLines": 1
+            }
+          ],
+          "gap": 8
+        },
+        {
+          "type": "@control"
+        }
+      ],
+      "padding": 10,
+      "gap": 2
+    },
+    "Choice": {
+      "type": "Row",
+      "children": [
+        {
+          "type": "@title",
+          "weight": 0.45,
+          "maxLines": 1
+        },
+        {
+          "type": "@control",
+          "weight": 0.55
+        }
+      ],
+      "padding": 10,
+      "gap": 10
+    },
+    "Metric": {
+      "type": "LayeredTile",
+      "children": [
+        {
+          "type": "@title",
+          "alignment": "TopStart",
+          "maxLines": 1
+        },
+        {
+          "type": "@value",
+          "alignment": "BottomStart"
+        },
+        {
+          "type": "@icon",
+          "alignment": "TopEnd",
+          "size": 24
+        }
+      ],
+      "padding": 10
+    }
+  },
+  "spans": {
+    "Toggle": "2x2",
+    "Action": "2x2",
+    "Slider": "4x1",
+    "Choice": "4x1",
+    "Metric": "2x2"
+  },
+  "trackCount": 4
+}

@@ -1,0 +1,52 @@
+[
+  {
+    "id": "palette",
+    "label": "配色来源",
+    "target": "tokens.palette",
+    "type": "Choice",
+    "default": "Dynamic",
+    "options": [
+      "Dynamic",
+      "Seed",
+      "Exact",
+      "Oled"
+    ],
+    "group": "配色"
+  },
+  {
+    "id": "seed",
+    "label": "种子色",
+    "target": "tokens.seed",
+    "type": "Color",
+    "default": "#3B82F6",
+    "group": "配色",
+    "dependsOn": {
+      "id": "palette",
+      "equals": "Seed"
+    }
+  },
+  {
+    "id": "corner",
+    "label": "玻璃圆角",
+    "target": "tokens.corner",
+    "type": "Integer",
+    "default": 24,
+    "min": 12,
+    "max": 32,
+    "step": 2,
+    "unit": "dp",
+    "group": "光学外观"
+  },
+  {
+    "id": "gap",
+    "label": "卡片间距",
+    "target": "tokens.gap",
+    "type": "Integer",
+    "default": 6,
+    "min": 2,
+    "max": 16,
+    "step": 2,
+    "unit": "dp",
+    "group": "光学外观"
+  }
+]

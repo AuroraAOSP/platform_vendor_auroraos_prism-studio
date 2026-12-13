@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: Apache-2.0
+// Nekoha Shizuku pastel ice-blue pearl sheen shader for Prism Engine.
+uniform shader content;
+uniform float2 resolution;
+uniform float press;
+uniform float4 accentColor;
+
+half4 main(float2 fragCoord) {
+    half4 base = content.eval(fragCoord);
+    if (base.a <= 0.001) return base;
+    float2 uv = fragCoord / max(resolution, float2(1.0));
+    float topRim = smoothstep(0.22, 0.0, uv.y) * 0.10;
+    float pearl = exp(-length((uv - float2(0.82, 0.14)) * float2(1.6, 2.4)) * 2.2) * 0.06;
+    float pressGlow = press * 0.06;
+    half3 iceTint = mix(half3(0.86, 0.95, 1.0), half3(accentColor.rgb), half(0.45));
+    half3 rgb = clamp(base.rgb + iceTint * half(topRim + pearl + pressGlow) * base.a, half3(0.0), half3(1.0));
+    return half4(rgb, base.a);
+}

@@ -1,0 +1,15 @@
+{
+  "id": "win10-metro",
+  "name": "Metro · Panorama",
+  "version": 1,
+  "engineMinVersion": 1,
+  "capabilities": [
+    "archetype.layout.v1",
+    "motion.vm.v1",
+    "editor.properties.v1",
+    "system.lockscreen.v1",
+    "system.motion.v1"
+  ],
+  "author": "PrismEngine",
+  "license": "Apache-2.0"
+}

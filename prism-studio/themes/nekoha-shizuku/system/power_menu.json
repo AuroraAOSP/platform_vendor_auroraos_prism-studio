@@ -1,0 +1,11 @@
+{
+  "useComposeDialog": true,
+  "visualStyle": 0,
+  "columns": 4,
+  "slideToConfirm": true,
+  "showEditButton": true,
+  "useGlass": true,
+  "cornerRadiusDp": 24,
+  "dimAlpha": 0.38,
+  "accentColor": "#FF82C0F9"
+}

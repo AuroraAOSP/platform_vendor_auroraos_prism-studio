@@ -1,0 +1,127 @@
+[
+  {
+    "id": "palette",
+    "label": "配色来源",
+    "target": "tokens.palette",
+    "type": "Choice",
+    "default": "Dynamic",
+    "options": [
+      "Baseline",
+      "Dynamic",
+      "Seed",
+      "Exact",
+      "Oled"
+    ],
+    "group": "配色"
+  },
+  {
+    "id": "seed",
+    "label": "种子色（Seed / Exact / Oled）",
+    "target": "tokens.seed",
+    "type": "Color",
+    "default": "#4059A9",
+    "group": "配色"
+  },
+  {
+    "id": "corner",
+    "label": "卡片圆角",
+    "target": "tokens.corner",
+    "type": "Integer",
+    "default": 20,
+    "min": 0,
+    "max": 48,
+    "step": 2,
+    "unit": "dp",
+    "group": "形状"
+  },
+  {
+    "id": "pressed",
+    "label": "按压圆角",
+    "target": "tokens.tilePressedCorner",
+    "type": "Integer",
+    "default": 20,
+    "min": 0,
+    "max": 48,
+    "step": 2,
+    "unit": "dp",
+    "group": "形状"
+  },
+  {
+    "id": "gap",
+    "label": "卡片间距",
+    "target": "tokens.gap",
+    "type": "Integer",
+    "default": 2,
+    "min": 0,
+    "max": 24,
+    "step": 1,
+    "unit": "dp",
+    "group": "间距"
+  },
+  {
+    "id": "outer",
+    "label": "页面边距",
+    "target": "tokens.outerPadding",
+    "type": "Integer",
+    "default": 16,
+    "min": 8,
+    "max": 32,
+    "step": 2,
+    "unit": "dp",
+    "group": "间距"
+  },
+  {
+    "id": "track",
+    "label": "卡片高度",
+    "target": "tokens.tileTrackHeight",
+    "type": "Integer",
+    "default": 64,
+    "min": 48,
+    "max": 96,
+    "step": 4,
+    "unit": "dp",
+    "group": "间距"
+  },
+  {
+    "id": "heading",
+    "label": "字重",
+    "target": "tokens.headingWeight",
+    "type": "Choice",
+    "default": 600,
+    "options": [
+      400,
+      500,
+      600,
+      700
+    ],
+    "group": "字体"
+  },
+  {
+    "id": "section_heading",
+    "label": "显示分组标题",
+    "target": "tokens.showSectionHeading",
+    "type": "Toggle",
+    "default": true,
+    "group": "字体"
+  },
+  {
+    "id": "label",
+    "label": "标题模板",
+    "target": "tokens.label",
+    "type": "Text",
+    "default": "",
+    "group": "字体",
+    "dependsOn": {
+      "id": "section_heading",
+      "equals": true
+    }
+  },
+  {
+    "id": "icon_font",
+    "label": "图标字体",
+    "target": "tokens.iconFont",
+    "type": "Text",
+    "default": "resources/1dfe5aa92ad6235b898eef858b66d56a1e5474da6b6faa2ca85efecbdef51da2.ttf",
+    "group": "图标"
+  }
+]

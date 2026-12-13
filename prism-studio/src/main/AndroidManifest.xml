@@ -1,0 +1,48 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.prismengine.studio">
+    <uses-permission android:name="android.permission.UPDATE_FONTS" />
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
+
+    <permission
+        android:name="org.prismengine.permission.READ_ACTIVE_THEME"
+        android:protectionLevel="signature|privileged" />
+    <queries>
+        <package android:name="com.android.launcher3" />
+    </queries>
+    <application
+        android:allowBackup="false"
+        android:label="@string/app_name"
+        android:theme="@style/PrismStudioTheme">
+        <provider
+            android:name=".ActiveThemeProvider"
+            android:authorities="org.prismengine.studio.theme"
+            android:exported="true"
+            android:grantUriPermissions="false"
+            android:readPermission="org.prismengine.permission.READ_ACTIVE_THEME"
+            android:writePermission="org.prismengine.permission.READ_ACTIVE_THEME" />
+        <activity
+            android:name=".StudioActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <receiver
+            android:name=".PrismClockWidgetProvider"
+            android:exported="true"
+            android:label="@string/prism_clock_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="org.prismengine.action.THEME_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/prism_clock_widget_info" />
+        </receiver>
+    </application>
+</manifest>

@@ -1,0 +1,30 @@
+{
+  "widgets": {
+    "enabled": true,
+    "gridColumns": 4,
+    "maxRows": 2,
+    "cellGapDp": 8,
+    "sidePaddingDp": 16,
+    "cornerRadiusDp": 22,
+    "maxHeightDp": 210,
+    "alignment": "center"
+  },
+  "clock": {
+    "seedColor": "#82C0F9",
+    "style": 0,
+    "digitImages": {
+      "0": "resources/b09f9a787bf4feb794fa28a01b20ac6a54d775a729ad215296154872cb81eb82.webp",
+      "1": "resources/20d2e44bbdbd2e2358dd385a349614000197d810b628fe13f12ec50b3d563f13.webp",
+      "2": "resources/434bef77e1bae1a6d202bce3a13fea7f40055c0f1cb3b331cba60416ed3a5ee4.webp",
+      "3": "resources/2db1194de4186d074c2134e6aae8a9f846b1644a43c23040e805ede0b93b2f95.webp",
+      "4": "resources/8e10ea33ac1df7da5c82b98e121e94fe125202beac6d8509e2a3db5b9c4b1b0b.webp",
+      "5": "resources/3e1f80fe3f7f42932d8a4075be2e802c46cdd43f212ae4ee58faa5d162b2a3bf.webp",
+      "6": "resources/256326ebdd9e3b4c6dfa3ffd3431b8ede58cdb93549231bed2dd6bc510a83b72.webp",
+      "7": "resources/23d79f7f03c2dfec79f6313e95e227b2ef4e06c62fdc59d37c9a79a55686aa11.webp",
+      "8": "resources/d418e7b8b80cca684a417d139b6f8580a8ba9342da0b2def31910c1fb77d5827.webp",
+      "9": "resources/901d7dc2c70e6ccc108b0a987ec29d0b44147d70e613bfc45fe8b1b03e803942.webp",
+      "colon": "resources/2f62a86080a01930b58a356902785c4599e5786e4e5acb3cbd6d3b735a73ccc4.webp"
+    },
+    "accentImage": "resources/7e9dbef45662e2b2aba88a741c5095b763f8cadf81725b0754602e8a63b94847.webp"
+  }
+}

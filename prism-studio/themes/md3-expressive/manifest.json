@@ -1,0 +1,15 @@
+{
+  "id": "md3-expressive",
+  "name": "MD3 Expressive",
+  "version": 3,
+  "engineMinVersion": 1,
+  "capabilities": [
+    "archetype.layout.v1",
+    "motion.vm.v1",
+    "system.lockscreen.v1",
+    "system.motion.v1",
+    "editor.properties.v1"
+  ],
+  "author": "PrismEngine",
+  "license": "Apache-2.0"
+}

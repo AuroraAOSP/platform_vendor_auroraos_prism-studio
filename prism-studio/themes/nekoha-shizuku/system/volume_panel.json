@@ -1,0 +1,9 @@
+{
+  "style": 4,
+  "useGlass": true,
+  "cornerRadiusDp": 22,
+  "cosSlimAnimation": true,
+  "cosTouchWiden": true,
+  "activeColor": "#FF82C0F9",
+  "inactiveColor": "#554E8FED"
+}

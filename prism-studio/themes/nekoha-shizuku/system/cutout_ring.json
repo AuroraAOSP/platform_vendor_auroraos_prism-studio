@@ -1,0 +1,12 @@
+{
+  "enabled": true,
+  "colorMode": 0,
+  "ringColor": "#FF82C0F9",
+  "bgRingColor": "#33BEE8FB",
+  "opacity": 92,
+  "strokeWidthDp10": 18,
+  "glowEnabled": true,
+  "glowRadiusDp10": 32,
+  "batteryRingEnabled": true,
+  "musicRingEnabled": true
+}

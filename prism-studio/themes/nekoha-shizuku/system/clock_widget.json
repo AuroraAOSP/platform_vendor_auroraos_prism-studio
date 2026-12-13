@@ -1,0 +1,22 @@
+{
+  "background": "resources/3b794ebb9ae27a4d957435423b4c675af4631957916cf31037b772b5865b4cde.webp",
+  "digitImages": {
+    "0": "resources/11acf58a8e31b985c85c28e47a2ae614b946ab060a7c57c4614be097dcd70931.webp",
+    "1": "resources/2801f5dc9e17fc9c86c642c4d4b254104a435aa6e33851a076c70a22cf938bd0.webp",
+    "2": "resources/ac2c03b4795c66fa525b4e21a8a75d491797f348fafe2e850a2fe0dc90b9836f.webp",
+    "3": "resources/06dbef2f049a546f7fb61b9d4f61d48d07fe3a7c8c890ef5f3a85f7282b8ca58.webp",
+    "4": "resources/d872c5b74e1d35da9cad46107b75c44509c145fb30b3f954fa4faae0da59f768.webp",
+    "5": "resources/11a8a2f2af7703eddf884ae1a520f3197b77d0da9d3c7ce22c8482605cb6aa7f.webp",
+    "6": "resources/01d61a37ba3d4299c2032124e96a347cedcbdf392168036755a050ef4745e6a6.webp",
+    "7": "resources/d3c621d2e51bb99ac25a71f48916c6c0575739fb6cc10ab3ebbe05e7046bbf1f.webp",
+    "8": "resources/ec094138bf354a16d11520f359043db8bcf488f71da39af965f0200392b04cf7.webp",
+    "9": "resources/d669ad424658e47f10d4e9dbee1bee5521e2bff9ae6b753b426d094248b69c79.webp",
+    "colon": "resources/0f41e8f22fc0d5a552d8abff0c62f0ee9b3b8b52d8fb64202748b2ace8755fb7.webp"
+  },
+  "textColor": "#FF82C0F9",
+  "accentColor": "#FF4E8FED",
+  "clockCenterXFraction": 0.256,
+  "clockCenterYFraction": 0.491,
+  "digitHeightFraction": 0.26,
+  "label": "Nekohashizuku"
+}

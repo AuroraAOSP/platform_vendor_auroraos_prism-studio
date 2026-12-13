@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Prism Studio</string>
+    <string name="prism_clock_widget_name">Prism Theme Clock (4x2)</string>
+    <string name="prism_clock_widget_desc">Dynamic desktop clock styled by the active Prism theme</string>
+</resources>

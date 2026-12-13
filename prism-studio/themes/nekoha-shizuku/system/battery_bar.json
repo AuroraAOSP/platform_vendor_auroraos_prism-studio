@@ -1,0 +1,11 @@
+{
+  "enabled": true,
+  "thicknessDp": 2,
+  "style": 1,
+  "useGradient": true,
+  "animate": true,
+  "color": "#FF82C0F9",
+  "chargingColor": "#FF34BDE2",
+  "lowColor": "#FFFF7AA2",
+  "highColor": "#FFBEE8FB"
+}

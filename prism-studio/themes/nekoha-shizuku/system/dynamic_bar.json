@@ -1,0 +1,9 @@
+{
+  "enabled": true,
+  "cardStyle": 0,
+  "useGlass": true,
+  "haptics": true,
+  "chipMorph": true,
+  "centerIsland": true,
+  "accentColor": "#FF82C0F9"
+}

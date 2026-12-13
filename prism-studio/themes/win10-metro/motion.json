@@ -1,0 +1,38 @@
+{
+  "parameters": {
+    "tilt": 11,
+    "staggerMs": 18,
+    "entryAngle": 48,
+    "exitAngle": 54,
+    "shrink": 0.035
+  },
+  "functions": {
+    "metro_expo_out": "1 - pow(1 - t, 5)",
+    "turnstile_exit": "t * t * (3 - 2 * t)",
+    "pointer_press": "1 - pow(1 - t, 4)",
+    "toggle_progress": "smoothstep(0, 1, t)"
+  },
+  "easing": "metro_expo_out",
+  "exitEasing": "turnstile_exit",
+  "delay": "min(row, 4) * staggerMs + col * (staggerMs / 2)",
+  "amplitude": "1 - min(row, 4) * .03",
+  "durationMs": 420,
+  "livePeriodMs": 5600,
+  "liveDurationMs": 480,
+  "channels": {
+    "TranslationX": "36 * (1 - enter) - 28 * exit",
+    "RotationX": "-tilt * py * press",
+    "RotationY": "tilt * px * press + entryAngle * (1 - enter) - exitAngle * exit",
+    "ScaleX": "1 - shrink * press",
+    "ScaleY": "1 - shrink * press",
+    "CameraDistance": "14",
+    "Alpha": "clamp(.2 + .8 * enter - .8 * exit, .15, 1)",
+    "OriginX": ".5 * step(.999, enter) * (1 - step(.001, exit))",
+    "OriginY": ".5",
+    "FlipX": "180 * live"
+  },
+  "pressEasing": "pointer_press",
+  "pressDurationMs": 120,
+  "selectEasing": "toggle_progress",
+  "selectDurationMs": 160
+}

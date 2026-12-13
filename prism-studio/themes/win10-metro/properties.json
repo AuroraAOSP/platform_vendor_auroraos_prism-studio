@@ -1,0 +1,91 @@
+[
+  {
+    "id": "accent",
+    "label": "强调色预设",
+    "target": "tokens.seed",
+    "type": "Choice",
+    "default": "#0078D7",
+    "options": [
+      "#0078D7",
+      "#008A00",
+      "#D80073",
+      "#FA6800"
+    ],
+    "group": "外观"
+  },
+  {
+    "id": "spacing",
+    "label": "磁贴间距",
+    "target": "tokens.gap",
+    "type": "Number",
+    "default": 6,
+    "min": 0,
+    "max": 16,
+    "step": 1,
+    "unit": "dp",
+    "group": "外观"
+  },
+  {
+    "id": "heading",
+    "label": "显示分组标题",
+    "target": "tokens.showSectionHeading",
+    "type": "Toggle",
+    "default": true,
+    "group": "外观"
+  },
+  {
+    "id": "label",
+    "label": "应用标题模板",
+    "target": "tokens.label",
+    "type": "Text",
+    "default": "",
+    "group": "外观",
+    "dependsOn": {
+      "id": "heading",
+      "equals": true
+    }
+  },
+  {
+    "id": "background",
+    "label": "浅色背景",
+    "target": "tokens.roles.background",
+    "type": "Color",
+    "default": "#FFFFFF",
+    "group": "外观"
+  },
+  {
+    "id": "tilt",
+    "label": "按压倾角",
+    "target": "motion.parameters.tilt",
+    "type": "Integer",
+    "default": 11,
+    "min": 0,
+    "max": 20,
+    "step": 1,
+    "unit": "°",
+    "group": "动作"
+  },
+  {
+    "id": "stagger",
+    "label": "翻转错峰间隔",
+    "target": "motion.parameters.staggerMs",
+    "type": "Integer",
+    "default": 18,
+    "min": 0,
+    "max": 55,
+    "step": 1,
+    "unit": "ms",
+    "group": "动作"
+  },
+  {
+    "id": "columns",
+    "label": "网格列数",
+    "target": "archetype.trackCount",
+    "type": "Integer",
+    "default": 4,
+    "min": 4,
+    "max": 6,
+    "step": 1,
+    "group": "外观"
+  }
+]

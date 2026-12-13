@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<permissions>
+    <privapp-permissions package="org.prismengine.studio">
+        <permission name="android.permission.UPDATE_FONTS" />
+        <permission name="android.permission.WRITE_SECURE_SETTINGS" />
+    </privapp-permissions>
+    <privapp-permissions package="com.android.launcher3">
+        <permission name="org.prismengine.permission.READ_ACTIVE_THEME" />
+    </privapp-permissions>
+    <privapp-permissions package="org.aliveclean">
+        <permission name="org.prismengine.permission.READ_ACTIVE_THEME" />
+    </privapp-permissions>
+</permissions>

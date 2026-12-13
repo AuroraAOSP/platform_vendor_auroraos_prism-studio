@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: Apache-2.0
+// Sandboxed AGSL sheen shader bundled inside hyperos-miuix.prism.
+// Adds a subtle specular top-rim highlight and gentle press bloom with zero offscreen capture.
+uniform shader content;
+uniform float2 resolution;
+uniform float press;
+uniform float4 accentColor;
+
+half4 main(float2 fragCoord) {
+    half4 base = content.eval(fragCoord);
+    if (base.a <= 0.001) return base;
+    float2 uv = fragCoord / max(resolution, float2(1.0));
+    float topRim = smoothstep(0.18, 0.0, uv.y) * 0.08;
+    float pressGlow = press * 0.05;
+    half3 tint = mix(half3(1.0), half3(accentColor.rgb), half(0.25));
+    half3 rgb = clamp(base.rgb + tint * half(topRim + pressGlow) * base.a, half3(0.0), half3(1.0));
+    return half4(rgb, base.a);
+}

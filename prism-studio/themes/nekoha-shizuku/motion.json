@@ -1,0 +1,6 @@
+{
+  "channels": {
+    "ScaleX": "1 - .022 * press",
+    "ScaleY": "1 - .022 * press"
+  }
+}

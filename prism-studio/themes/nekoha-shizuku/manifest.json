@@ -1,0 +1,29 @@
+{
+  "id": "nekoha-shizuku",
+  "name": "猫羽雫 · Nekoha Shizuku",
+  "version": 1,
+  "engineMinVersion": 1,
+  "formatVersion": 1,
+  "capabilities": [
+    "archetype.layout.v1",
+    "motion.vm.v1",
+    "editor.properties.v1",
+    "system.icons.v1",
+    "system.qs_header.v1",
+    "system.udfps.v1",
+    "system.wallpaper.v1",
+    "system.lockscreen.v1",
+    "system.glass.v1",
+    "system.motion.v1",
+    "system.volume_panel.v1",
+    "system.power_menu.v1",
+    "system.battery_bar.v1",
+    "system.cutout_ring.v1",
+    "system.dynamic_bar.v1",
+    "system.bootanimation.v1",
+    "system.aod.v1",
+    "system.clock_widget.v1"
+  ],
+  "author": "AuroraAOSP (ref: 轻雨陌落)",
+  "license": "Personal-Reference-Theme"
+}

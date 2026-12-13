@@ -1,0 +1,70 @@
+{
+  "preset": "snappy",
+  "opening": {
+    "enabled": true,
+    "a10TotalMs": 260,
+    "fallbackDurationScale": 0.8,
+    "lowerOrNearCenter": { "dxMs": 180, "dyMs": 240, "iconFadeDelayMs": 10, "iconFadeMs": 30 },
+    "upper": { "dxMs": 200, "dyMs": 150, "iconFadeDelayMs": 10, "iconFadeMs": 25 },
+    "scaleMs": 240,
+    "cropRadiusMs": 220,
+    "startAdvanceMs": 8,
+    "positionCurve": { "type": "expression", "expression": "1 - pow(1 - t, 3)" },
+    "scaleCurve": { "type": "preset", "name": "snappy" },
+    "cropCurve": { "type": "preset", "name": "snappy" }
+  },
+  "homeLanding": {
+    "enabled": true,
+    "stiffness": 520.0,
+    "dampingRatio": 1.0,
+    "settleDampingRatio": 1.0,
+    "forceTopTracking": true,
+    "redirectFling": true,
+    "diagonalMinAngleDeg": 18.0,
+    "iconLayerSpring": {
+      "enabled": false,
+      "openingStiffness": 420.0,
+      "openingDamping": 0.95,
+      "landingStiffness": 460.0,
+      "landingDamping": 0.95
+    }
+  },
+  "workspaceShift": {
+    "enabled": true,
+    "dipDistanceDp": 12.0,
+    "staggerMs": 8,
+    "durationMs": 180
+  },
+  "pageRecoil": {
+    "enabled": false,
+    "overshootTension": 0.0,
+    "maxOvershootFraction": 0.0,
+    "settleDurationMs": 150
+  },
+  "recentsDock": {
+    "enabled": true,
+    "edgeMode": "auto",
+    "maxIcons": 5,
+    "iconSizeDp": 48,
+    "cornerRadiusDp": 4,
+    "entryOvershoot": 0.0,
+    "entryCurve": { "type": "preset", "name": "snappy" },
+    "fitTaskAboveShelf": true,
+    "cardScale": 0.96,
+    "floatLaunchEnabled": true,
+    "useGlass": false
+  },
+  "ambientAod": {
+    "enabled": false,
+    "timeoutMs": 10000,
+    "scrimAlpha": 0.92,
+    "brightnessFloor": 0.025,
+    "pickupToAod": true
+  },
+  "splashLayers": {
+    "enabled": true,
+    "backgroundMode": "solid",
+    "foregroundScale": 0.92,
+    "lifetimeMs": 1200
+  }
+}

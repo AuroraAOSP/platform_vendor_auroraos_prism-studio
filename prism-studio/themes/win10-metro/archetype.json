@@ -1,0 +1,164 @@
+{
+  "shell": "panorama_pivot",
+  "collection": "vertical_list",
+  "controls": "angular_flat",
+  "overlays": "full_bleed_band",
+  "controlRecipe": {
+    "switch": {
+      "trackWidthDp": 48,
+      "trackHeightDp": 22,
+      "cornerDp": 0,
+      "borderWidthDp": 2,
+      "trackPaddingDp": 3,
+      "thumbWidthDp": 12,
+      "thumbHeightDp": 12,
+      "thumbOffWidthDp": 12,
+      "thumbOffHeightDp": 12,
+      "thumbPressedWidthDp": 12,
+      "thumbCornerDp": 0,
+      "showCheckGlyph": false,
+      "filledOffTrack": false,
+      "springDamping": 0.95,
+      "springStiffness": 700
+    },
+    "slider": {
+      "trackHeightDp": 3,
+      "cornerDp": 0,
+      "thumbWidthDp": 10,
+      "thumbHeightDp": 24,
+      "thumbCornerDp": 0,
+      "pressedScaleY": 1.0,
+      "springDamping": 0.95,
+      "springStiffness": 700
+    },
+    "choice": {
+      "cornerDp": 0,
+      "borderWidthDp": 2,
+      "filledSurface": false,
+      "menuCornerDp": 0,
+      "pressedScale": 0.98
+    }
+  },
+  "slots": {
+    "Toggle": {
+      "type": "Column",
+      "children": [
+        {
+          "type": "@title",
+          "maxLines": 2
+        },
+        {
+          "type": "@subtitle",
+          "maxLines": 2
+        },
+        {
+          "type": "Row",
+          "children": [
+            {
+              "type": "@control"
+            },
+            {
+              "type": "@badge",
+              "maxLines": 1
+            }
+          ],
+          "gap": 12
+        }
+      ],
+      "padding": 12,
+      "gap": 6
+    },
+    "Action": {
+      "type": "Row",
+      "children": [
+        {
+          "type": "@icon",
+          "size": 28
+        },
+        {
+          "type": "Column",
+          "children": [
+            {
+              "type": "@title",
+              "maxLines": 2
+            },
+            {
+              "type": "@subtitle",
+              "maxLines": 2
+            },
+            {
+              "type": "@value",
+              "maxLines": 1
+            }
+          ],
+          "weight": 1,
+          "gap": 2
+        }
+      ],
+      "padding": 12,
+      "gap": 14
+    },
+    "Slider": {
+      "type": "Column",
+      "children": [
+        {
+          "type": "Row",
+          "children": [
+            {
+              "type": "@title",
+              "weight": 1,
+              "maxLines": 1
+            },
+            {
+              "type": "@value",
+              "maxLines": 1
+            }
+          ],
+          "gap": 8
+        },
+        {
+          "type": "@control"
+        }
+      ],
+      "padding": 12,
+      "gap": 4
+    },
+    "Choice": {
+      "type": "Column",
+      "children": [
+        {
+          "type": "@title",
+          "maxLines": 1
+        },
+        {
+          "type": "@control"
+        }
+      ],
+      "padding": 12,
+      "gap": 6
+    },
+    "Metric": {
+      "type": "Column",
+      "children": [
+        {
+          "type": "@title",
+          "maxLines": 3
+        },
+        {
+          "type": "@value",
+          "maxLines": 2
+        }
+      ],
+      "padding": 12,
+      "gap": 2
+    }
+  },
+  "spans": {
+    "Toggle": "4x1",
+    "Action": "4x1",
+    "Slider": "4x1",
+    "Choice": "4x1",
+    "Metric": "4x1"
+  },
+  "trackCount": 4
+}

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "palette",
+    "label": "配色来源",
+    "target": "tokens.palette",
+    "type": "Choice",
+    "default": "Dynamic",
+    "options": [
+      "Dynamic",
+      "Seed",
+      "Exact",
+      "Oled"
+    ],
+    "group": "配色"
+  },
+  {
+    "id": "seed",
+    "label": "HyperOS 主题色",
+    "target": "tokens.seed",
+    "type": "Color",
+    "default": "#3482FF",
+    "group": "配色",
+    "dependsOn": {
+      "id": "palette",
+      "equals": "Seed"
+    }
+  },
+  {
+    "id": "corner",
+    "label": "卡片圆角",
+    "target": "tokens.corner",
+    "type": "Integer",
+    "default": 20,
+    "min": 8,
+    "max": 32,
+    "step": 2,
+    "unit": "dp",
+    "group": "形状"
+  },
+  {
+    "id": "gap",
+    "label": "卡片间距",
+    "target": "tokens.gap",
+    "type": "Integer",
+    "default": 2,
+    "min": 0,
+    "max": 16,
+    "step": 1,
+    "unit": "dp",
+    "group": "间距"
+  },
+  {
+    "id": "outer",
+    "label": "页面边距",
+    "target": "tokens.outerPadding",
+    "type": "Integer",
+    "default": 14,
+    "min": 8,
+    "max": 28,
+    "step": 2,
+    "unit": "dp",
+    "group": "间距"
+  },
+  {
+    "id": "heading",
+    "label": "标题字重",
+    "target": "tokens.headingWeight",
+    "type": "Choice",
+    "default": 600,
+    "options": [
+      400,
+      500,
+      600,
+      700
+    ],
+    "group": "字体"
+  },
+  {
+    "id": "section_heading",
+    "label": "显示分组标题",
+    "target": "tokens.showSectionHeading",
+    "type": "Toggle",
+    "default": true,
+    "group": "字体"
+  }
+]

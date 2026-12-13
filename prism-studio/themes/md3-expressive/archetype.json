@@ -1,0 +1,102 @@
+{
+  "shell": "bottom_bar",
+  "collection": "grouped_cards",
+  "controls": "expressive",
+  "slots": {
+    "Toggle": {
+      "type": "Row",
+      "children": [
+        { "type": "@icon", "size": 24 },
+        {
+          "type": "Column",
+          "children": [
+            { "type": "@title" },
+            { "type": "@subtitle" },
+            { "type": "@metric" }
+          ],
+          "weight": 1,
+          "gap": 2
+        },
+        { "type": "@control" }
+      ],
+      "padding": 16,
+      "gap": 16
+    },
+    "Action": {
+      "type": "Row",
+      "children": [
+        { "type": "@icon", "size": 24 },
+        {
+          "type": "Column",
+          "children": [
+            { "type": "@title" },
+            { "type": "@subtitle" },
+            { "type": "@value" },
+            { "type": "@metric" }
+          ],
+          "weight": 1,
+          "gap": 2
+        }
+      ],
+      "padding": 16,
+      "gap": 16
+    },
+    "Slider": {
+      "type": "Row",
+      "children": [
+        { "type": "@icon", "size": 24 },
+        {
+          "type": "Column",
+          "children": [
+            { "type": "@title" },
+            { "type": "@subtitle" },
+            { "type": "@control" },
+            { "type": "@metric" }
+          ],
+          "weight": 1,
+          "gap": 2
+        }
+      ],
+      "padding": 16,
+      "gap": 16
+    },
+    "Choice": {
+      "type": "Row",
+      "children": [
+        { "type": "@icon", "size": 24 },
+        {
+          "type": "Column",
+          "children": [
+            { "type": "@title" },
+            { "type": "@subtitle" },
+            { "type": "@control" },
+            { "type": "@metric" }
+          ],
+          "weight": 1,
+          "gap": 2
+        }
+      ],
+      "padding": 16,
+      "gap": 16
+    },
+    "Metric": {
+      "type": "Row",
+      "children": [
+        { "type": "@icon", "size": 24 },
+        {
+          "type": "Column",
+          "children": [
+            { "type": "@title" },
+            { "type": "@subtitle" },
+            { "type": "@value" },
+            { "type": "@metric" }
+          ],
+          "weight": 1,
+          "gap": 2
+        }
+      ],
+      "padding": 16,
+      "gap": 16
+    }
+  }
+}

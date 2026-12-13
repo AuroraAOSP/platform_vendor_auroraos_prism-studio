@@ -1,0 +1,142 @@
+{
+  "shell": "floating_capsule",
+  "collection": "grouped_cards",
+  "controls": "expressive",
+  "controlRecipe": {
+    "switch": {
+      "trackWidthDp": 56,
+      "trackHeightDp": 30,
+      "cornerDp": -1,
+      "borderWidthDp": 1,
+      "trackPaddingDp": 3,
+      "thumbWidthDp": 26,
+      "thumbHeightDp": 24,
+      "thumbOffWidthDp": 24,
+      "thumbOffHeightDp": 24,
+      "thumbPressedWidthDp": 32,
+      "thumbCornerDp": -1,
+      "showCheckGlyph": false,
+      "filledOffTrack": true,
+      "springDamping": 0.78,
+      "springStiffness": 480
+    },
+    "slider": {
+      "trackHeightDp": 10,
+      "cornerDp": -1,
+      "thumbWidthDp": 26,
+      "thumbHeightDp": 22,
+      "thumbCornerDp": -1,
+      "pressedScaleY": 1.06,
+      "springDamping": 0.78,
+      "springStiffness": 480
+    },
+    "choice": {
+      "cornerDp": -1,
+      "borderWidthDp": 1,
+      "filledSurface": true,
+      "menuCornerDp": 22,
+      "pressedScale": 0.98
+    }
+  },
+  "shaders": {
+    "surface": "kyant_surface",
+    "capsule": "kyant_capsule"
+  },
+  "slots": {
+    "Toggle": {
+      "type": "Row",
+      "children": [
+        { "type": "@icon", "size": 24 },
+        {
+          "type": "Column",
+          "children": [
+            { "type": "@title" },
+            { "type": "@subtitle" },
+            { "type": "@metric" }
+          ],
+          "weight": 1,
+          "gap": 3
+        },
+        { "type": "@control" }
+      ],
+      "padding": 16,
+      "gap": 14
+    },
+    "Action": {
+      "type": "Row",
+      "children": [
+        { "type": "@icon", "size": 24 },
+        {
+          "type": "Column",
+          "children": [
+            { "type": "@title" },
+            { "type": "@subtitle" },
+            { "type": "@value" },
+            { "type": "@metric" }
+          ],
+          "weight": 1,
+          "gap": 3
+        }
+      ],
+      "padding": 16,
+      "gap": 14
+    },
+    "Slider": {
+      "type": "Row",
+      "children": [
+        { "type": "@icon", "size": 24 },
+        {
+          "type": "Column",
+          "children": [
+            { "type": "@title" },
+            { "type": "@subtitle" },
+            { "type": "@control" },
+            { "type": "@metric" }
+          ],
+          "weight": 1,
+          "gap": 4
+        }
+      ],
+      "padding": 16,
+      "gap": 14
+    },
+    "Choice": {
+      "type": "Row",
+      "children": [
+        { "type": "@icon", "size": 24 },
+        {
+          "type": "Column",
+          "children": [
+            { "type": "@title" },
+            { "type": "@subtitle" },
+            { "type": "@control" },
+            { "type": "@metric" }
+          ],
+          "weight": 1,
+          "gap": 4
+        }
+      ],
+      "padding": 16,
+      "gap": 14
+    },
+    "Metric": {
+      "type": "Row",
+      "children": [
+        { "type": "@icon", "size": 24 },
+        {
+          "type": "Column",
+          "children": [
+            { "type": "@title" },
+            { "type": "@subtitle" },
+            { "type": "@value" },
+            { "type": "@metric" }
+          ],
+          "weight": 1,
+          "gap": 3
+        }
+      ],
+      "padding": 16,
+      "gap": 14
+    }
+  }
+}

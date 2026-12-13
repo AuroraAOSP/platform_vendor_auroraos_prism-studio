@@ -1,0 +1,190 @@
+{
+  "shell": "floating_capsule",
+  "collection": "grouped_cards",
+  "byRole": {
+    "Details": "vertical_list"
+  },
+  "controls": "hyper_smooth",
+  "overlays": "expressive",
+  "controlRecipe": {
+    "switch": {
+      "trackWidthDp": 50,
+      "trackHeightDp": 28,
+      "cornerDp": -1,
+      "borderWidthDp": 0,
+      "trackPaddingDp": 3,
+      "thumbWidthDp": 22,
+      "thumbHeightDp": 22,
+      "thumbOffWidthDp": 22,
+      "thumbOffHeightDp": 22,
+      "thumbPressedWidthDp": 27,
+      "thumbCornerDp": -1,
+      "showCheckGlyph": false,
+      "filledOffTrack": true,
+      "springDamping": 0.72,
+      "springStiffness": 520
+    },
+    "slider": {
+      "trackHeightDp": 26,
+      "cornerDp": -1,
+      "thumbWidthDp": 0,
+      "thumbHeightDp": 26,
+      "thumbCornerDp": -1,
+      "pressedScaleY": 1.08,
+      "springDamping": 0.65,
+      "springStiffness": 480
+    },
+    "choice": {
+      "cornerDp": -1,
+      "borderWidthDp": 0,
+      "filledSurface": true,
+      "menuCornerDp": 18,
+      "pressedScale": 0.96
+    }
+  },
+  "shaders": {
+    "surface": "nekoha_sheen",
+    "capsule": "nekoha_sheen"
+  },
+  "slots": {
+    "Toggle": {
+      "type": "Row",
+      "children": [
+        {
+          "type": "@icon",
+          "size": 24
+        },
+        {
+          "type": "Column",
+          "children": [
+            {
+              "type": "@title",
+              "maxLines": 2
+            },
+            {
+              "type": "@subtitle",
+              "maxLines": 2
+            }
+          ],
+          "weight": 1,
+          "gap": 2
+        },
+        {
+          "type": "@control"
+        }
+      ],
+      "padding": 16,
+      "gap": 14
+    },
+    "Action": {
+      "type": "Row",
+      "children": [
+        {
+          "type": "@icon",
+          "size": 24
+        },
+        {
+          "type": "Column",
+          "children": [
+            {
+              "type": "@title",
+              "maxLines": 2
+            },
+            {
+              "type": "@subtitle",
+              "maxLines": 2
+            },
+            {
+              "type": "@value",
+              "maxLines": 1
+            }
+          ],
+          "weight": 1,
+          "gap": 2
+        }
+      ],
+      "padding": 16,
+      "gap": 14
+    },
+    "Slider": {
+      "type": "Column",
+      "children": [
+        {
+          "type": "Row",
+          "children": [
+            {
+              "type": "@title",
+              "weight": 1,
+              "maxLines": 1
+            },
+            {
+              "type": "@value",
+              "maxLines": 1
+            }
+          ],
+          "gap": 8
+        },
+        {
+          "type": "@control"
+        }
+      ],
+      "padding": 16,
+      "gap": 6
+    },
+    "Choice": {
+      "type": "Row",
+      "children": [
+        {
+          "type": "@icon",
+          "size": 24
+        },
+        {
+          "type": "Column",
+          "children": [
+            {
+              "type": "@title",
+              "maxLines": 1
+            },
+            {
+              "type": "@subtitle",
+              "maxLines": 1
+            }
+          ],
+          "weight": 1,
+          "gap": 2
+        },
+        {
+          "type": "@control"
+        }
+      ],
+      "padding": 16,
+      "gap": 12
+    },
+    "Metric": {
+      "type": "Row",
+      "children": [
+        {
+          "type": "@icon",
+          "size": 24
+        },
+        {
+          "type": "Column",
+          "children": [
+            {
+              "type": "@title",
+              "maxLines": 2
+            },
+            {
+              "type": "@value",
+              "maxLines": 2
+            }
+          ],
+          "weight": 1,
+          "gap": 2
+        }
+      ],
+      "padding": 16,
+      "gap": 14
+    }
+  }
+}

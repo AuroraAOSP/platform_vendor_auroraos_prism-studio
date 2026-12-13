@@ -1,0 +1,71 @@
+// SPDX-License-Identifier: Apache-2.0
+
+package {
+    default_applicable_licenses: ["aurora_prism_studio_license"],
+}
+
+license {
+    name: "aurora_prism_studio_license",
+    visibility: [":__subpackages__"],
+    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
+    license_text: ["LICENSE"],
+}
+
+android_library {
+    name: "aurora_prism_importers",
+    srcs: ["prism-importers-legacy/src/main/kotlin/**/*.kt"],
+    manifest: "prism-importers-legacy/src/main/AndroidManifest.xml",
+    sdk_version: "current",
+    min_sdk_version: "33",
+    static_libs: ["aurora_prism_runtime"],
+}
+
+android_library {
+    name: "aurora_prism_system_bridge",
+    srcs: ["prism-system-bridge/src/main/kotlin/**/*.kt"],
+    manifest: "prism-system-bridge/src/main/AndroidManifest.xml",
+    platform_apis: true,
+    min_sdk_version: "33",
+    static_libs: [
+        "aurora_prism_runtime",
+        "kotlinx_serialization_json",
+    ],
+}
+
+android_app {
+    name: "AuroraPrismStudio",
+    srcs: ["prism-studio/src/main/kotlin/**/*.kt"],
+    manifest: "prism-studio/src/main/AndroidManifest.xml",
+    resource_dirs: ["prism-studio/src/main/res"],
+    asset_dirs: ["bundled-themes"],
+    platform_apis: true,
+    min_sdk_version: "33",
+    target_sdk_version: "35",
+    system_ext_specific: true,
+    privileged: true,
+    certificate: "platform",
+    required: ["aurora_prism_host_permissions"],
+    optimize: {
+        proguard_flags_files: ["prism-studio/proguard-rules.pro"],
+    },
+    static_libs: [
+        "aurora_prism_importers",
+        "aurora_prism_system_bridge",
+        "androidx.activity_activity-compose",
+        "androidx.compose.foundation_foundation",
+        "androidx.compose.foundation_foundation-layout",
+        "androidx.compose.material3_material3",
+        "androidx.compose.runtime_runtime",
+        "androidx.compose.ui_ui",
+        "androidx.lifecycle_lifecycle-runtime-compose",
+        "androidx.lifecycle_lifecycle-viewmodel",
+    ],
+}
+
+prebuilt_etc {
+    name: "aurora_prism_host_permissions",
+    src: "prism-host-permissions.xml",
+    filename_from_src: true,
+    sub_dir: "permissions",
+    system_ext_specific: true,
+}

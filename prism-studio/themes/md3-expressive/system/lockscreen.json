@@ -1,0 +1,16 @@
+{
+  "widgets": {
+    "enabled": true,
+    "gridColumns": 4,
+    "maxRows": 2,
+    "cellGapDp": 8,
+    "sidePaddingDp": 16,
+    "cornerRadiusDp": 24,
+    "maxHeightDp": 200,
+    "alignment": "center"
+  },
+  "clock": {
+    "seedColor": "#4059A9",
+    "style": 0
+  }
+}

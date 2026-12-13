@@ -1,0 +1,11 @@
+{
+  "icon": "resources/ea0b6578f72e546fb2f3b53a45790eea7830639d18dd1780b9f691ec3d8caad4.webp",
+  "animationFrames": [
+    "resources/426abd83b86c396771a6d0fabdbd7e1040b280474d011606cb226c4933fc1771.webp",
+    "resources/4038a598028f05207af1981d903472b9ee7d3be54e32dfa8a467a1ac1d637288.webp",
+    "resources/426abd83b86c396771a6d0fabdbd7e1040b280474d011606cb226c4933fc1771.webp",
+    "resources/4038a598028f05207af1981d903472b9ee7d3be54e32dfa8a467a1ac1d637288.webp"
+  ],
+  "frameDurationMs": 90,
+  "sizeDp": 68
+}

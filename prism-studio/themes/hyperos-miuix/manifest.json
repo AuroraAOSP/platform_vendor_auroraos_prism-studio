@@ -1,0 +1,13 @@
+{
+  "id": "hyperos-miuix",
+  "name": "HyperOS Miuix",
+  "version": 1,
+  "engineMinVersion": 1,
+  "capabilities": [
+    "archetype.layout.v1",
+    "motion.vm.v1",
+    "editor.properties.v1"
+  ],
+  "author": "PrismEngine",
+  "license": "Apache-2.0"
+}

@@ -1,0 +1,56 @@
+[
+  {
+    "id": "palette",
+    "label": "配色模式",
+    "target": "tokens.palette",
+    "type": "Choice",
+    "default": "Exact",
+    "options": [
+      "Exact",
+      "Seed",
+      "Dynamic",
+      "Oled"
+    ],
+    "group": "配色"
+  },
+  {
+    "id": "seed",
+    "label": "猫羽雫冰蓝强调色",
+    "target": "tokens.seed",
+    "type": "Color",
+    "default": "#82C0F9",
+    "group": "配色"
+  },
+  {
+    "id": "corner",
+    "label": "卡片圆角",
+    "target": "tokens.corner",
+    "type": "Integer",
+    "default": 22,
+    "min": 8,
+    "max": 32,
+    "step": 2,
+    "unit": "dp",
+    "group": "形状"
+  },
+  {
+    "id": "gap",
+    "label": "卡片间距",
+    "target": "tokens.gap",
+    "type": "Integer",
+    "default": 6,
+    "min": 0,
+    "max": 16,
+    "step": 1,
+    "unit": "dp",
+    "group": "间距"
+  },
+  {
+    "id": "section_heading",
+    "label": "显示分组标题",
+    "target": "tokens.showSectionHeading",
+    "type": "Toggle",
+    "default": true,
+    "group": "外观"
+  }
+]

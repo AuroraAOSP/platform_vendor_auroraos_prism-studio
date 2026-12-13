@@ -37,6 +37,8 @@ import org.prismengine.runtime.SystemGlassSpec
 import org.prismengine.runtime.SystemMotionSpec
 import org.prismengine.runtime.SystemPowerMenuSpec
 import org.prismengine.runtime.SystemVolumePanelSpec
+import org.prismengine.runtime.SystemNotificationsSpec
+import org.prismengine.runtime.SystemQsPanelSpec
 import org.prismengine.runtime.SystemWallpaperSpec
 
 data class BridgeApplyReport(
@@ -144,6 +146,30 @@ class PrismSystemBridge(private val context: Context) {
 
     fun writeActiveDynamicBar(spec: SystemDynamicBarSpec): Boolean =
         writeActiveJson("dynamic_bar.json", json.encodeToString(spec))
+
+    fun readActiveQsPanel(): SystemQsPanelSpec {
+        val root = resolveWritableRoot(mutableListOf()) ?: return SystemQsPanelSpec()
+        val file = File(File(root, ACTIVE_SUBDIR), "qs_panel.json")
+        if (!file.isFile) return SystemQsPanelSpec()
+        return runCatching {
+            json.decodeFromString(SystemQsPanelSpec.serializer(), file.readText())
+        }.getOrDefault(SystemQsPanelSpec())
+    }
+
+    fun writeActiveQsPanel(spec: SystemQsPanelSpec): Boolean =
+        writeActiveJson("qs_panel.json", json.encodeToString(spec))
+
+    fun readActiveNotifications(): SystemNotificationsSpec {
+        val root = resolveWritableRoot(mutableListOf()) ?: return SystemNotificationsSpec()
+        val file = File(File(root, ACTIVE_SUBDIR), "notifications.json")
+        if (!file.isFile) return SystemNotificationsSpec()
+        return runCatching {
+            json.decodeFromString(SystemNotificationsSpec.serializer(), file.readText())
+        }.getOrDefault(SystemNotificationsSpec())
+    }
+
+    fun writeActiveNotifications(spec: SystemNotificationsSpec): Boolean =
+        writeActiveJson("notifications.json", json.encodeToString(spec))
 
     private fun writeActiveJson(fileName: String, content: String): Boolean {
         val warnings = mutableListOf<String>()
@@ -405,6 +431,29 @@ class PrismSystemBridge(private val context: Context) {
                 widget.background?.let { copyResource(pack, it, widgetDir) }
                 widget.digitImages.values.forEach { copyResource(pack, it, widgetDir) }
                 writeWorldReadable(File(widgetDir, "config.json"), json.encodeToString(widget).toByteArray())
+            }
+
+            // 18. Extreme-customization Quick Settings panel & theme-embedded AGSL shaders
+            sys.qsPanel?.let { qsPanel ->
+                writeWorldReadable(File(tmpDir, "qs_panel.json"), json.encodeToString(qsPanel).toByteArray())
+                val shaderPaths = listOfNotNull(
+                    qsPanel.renderEngine.regionGlassShader,
+                    qsPanel.renderEngine.cardSurfaceShader,
+                    qsPanel.renderEngine.edgeSweepShader,
+                )
+                if (shaderPaths.isNotEmpty()) {
+                    val shadersDir = mkdirWorldReadable(File(tmpDir, "shaders"))
+                    shaderPaths.forEach { copyResource(pack, it, shadersDir) }
+                }
+            }
+
+            // 19. Notification Shade customization & embedded glass shader
+            sys.notifications?.let { notif ->
+                writeWorldReadable(File(tmpDir, "notifications.json"), json.encodeToString(notif).toByteArray())
+                notif.regionGlassShader?.let { shaderPath ->
+                    val shadersDir = mkdirWorldReadable(File(tmpDir, "shaders"))
+                    copyResource(pack, shaderPath, shadersDir)
+                }
             }
 
             writeWorldReadable(File(tmpDir, GENERATION_FILE), generation.toString().toByteArray())

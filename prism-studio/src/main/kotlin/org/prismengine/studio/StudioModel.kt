@@ -6,7 +6,11 @@ import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -120,6 +124,51 @@ internal class StudioModel(private val app: Application) : AndroidViewModel(app)
             cutoutRing = systemBridge.readActiveCutoutRing(),
             dynamicBar = systemBridge.readActiveDynamicBar(),
         )
+    }
+
+    fun applyBundledWin10Metro() = applyBundledThemeDirectory("win10-metro", "Windows 10 Mobile · Metro")
+
+    fun applyBundledColorOsLiquidGlass() = applyBundledThemeDirectory("coloros-liquid-glass", "ColorOS · 真液态玻璃")
+
+    private fun applyBundledThemeDirectory(dirName: String, label: String) = run("应用内置「$label」主题") { current ->
+        val archiveBytes = packAssetDirectoryToZip(dirName)
+        val pack = ByteArrayInputStream(archiveBytes).use { PackIo.import(it, imports) }
+        val activated = publish(session.activate(pack))
+        current.copy(
+            snapshot = activated,
+            importReport = null,
+            message = bridgeWarning ?: "已应用内置主题：${pack.manifest.name}",
+            glass = systemBridge.readActiveGlass(),
+            motion = systemBridge.readActiveMotion(),
+            volumePanel = systemBridge.readActiveVolumePanel(),
+            powerMenu = systemBridge.readActivePowerMenu(),
+            batteryBar = systemBridge.readActiveBatteryBar(),
+            cutoutRing = systemBridge.readActiveCutoutRing(),
+            dynamicBar = systemBridge.readActiveDynamicBar(),
+        )
+    }
+
+    private fun packAssetDirectoryToZip(rootDir: String): ByteArray {
+        val baos = ByteArrayOutputStream()
+        ZipOutputStream(baos).use { zos ->
+            fun walk(assetPath: String, relPrefix: String) {
+                val children = app.assets.list(assetPath)?.sorted().orEmpty()
+                if (children.isEmpty()) {
+                    val bytes = app.assets.open(assetPath).use { it.readBytes() }
+                    zos.putNextEntry(ZipEntry(relPrefix).apply { time = 0L })
+                    zos.write(bytes)
+                    zos.closeEntry()
+                } else {
+                    for (child in children) {
+                        val nextAsset = "$assetPath/$child"
+                        val nextRel = if (relPrefix.isEmpty()) child else "$relPrefix/$child"
+                        walk(nextAsset, nextRel)
+                    }
+                }
+            }
+            walk(rootDir, "")
+        }
+        return baos.toByteArray()
     }
 
     fun updateFluidClock(transform: (SystemFluidClockMotionSpec) -> SystemFluidClockMotionSpec) =

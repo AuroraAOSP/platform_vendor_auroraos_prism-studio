@@ -139,6 +139,16 @@ private fun Studio(model: StudioModel, state: StudioState) {
                     { model.applyBundledNekoha() },
                     enabled = state.ready,
                 ),
+                PrismNode.Action(
+                    NodeLabel("bundled-win10-metro", "Windows 10 Mobile · Metro", "0dp 锐利瓷贴 · 3D 按压倾斜 · 0 模糊操作中心", "⊞"),
+                    { model.applyBundledWin10Metro() },
+                    enabled = state.ready,
+                ),
+                PrismNode.Action(
+                    NodeLabel("bundled-coloros-glass", "ColorOS · 真液态玻璃", "4 列控制中心 · 主题内置 HyperLight AGSL 折射", "◈"),
+                    { model.applyBundledColorOsLiquidGlass() },
+                    enabled = state.ready,
+                ),
                 importAction,
                 exportAction,
             ),

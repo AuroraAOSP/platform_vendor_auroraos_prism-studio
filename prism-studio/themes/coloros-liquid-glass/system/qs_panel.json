@@ -1,0 +1,56 @@
+{
+  "enabled": true,
+  "layoutMode": "coloros_liquid_glass",
+  "qqsColumns": 4,
+  "tiles": {
+    "columns": 4,
+    "gapDp": 17.0,
+    "cornerRadiusDp": 24.0,
+    "activeColor": "#FF2E7CF6",
+    "inactiveColor": "#29FFFFFF",
+    "borderColor": "#47FFFFFF",
+    "borderWidthDp": 0.85,
+    "showLabels": true
+  },
+  "surface": {
+    "useRegionGlass": true,
+    "cardCornerRadiusDp": 24.0,
+    "sliderCornerRadiusDp": 24.0,
+    "backdropScrimColor": "#400A0E16"
+  },
+  "motion": {
+    "pressScale": 0.94,
+    "pressTiltDeg": 0.0,
+    "cascadeMotion": true
+  },
+  "renderEngine": {
+    "mode": "custom_agsl",
+    "regionGlassShader": "shaders/coloros_hyperlight_glass.agsl",
+    "cardSurfaceShader": "shaders/coloros_card_light.agsl",
+    "edgeSweepShader": null,
+    "blurRadiusDp": 26.0,
+    "refractionHeightDp": 22.0,
+    "refractionAmountDp": 44.0,
+    "chromaticAberration": true,
+    "depthEffect": true,
+    "directionalLight": 0.44,
+    "saturation": 1.26,
+    "tintAlpha": 0.22,
+    "tintColor": "#38121824",
+    "useRealSceneGlass": true
+  },
+  "footer": {
+    "style": "coloros_inline",
+    "showSettings": true,
+    "showPower": true,
+    "showEdit": true,
+    "showExpandToggle": false
+  },
+  "lockscreenCompat": {
+    "disableGlassOnAod": true,
+    "disableGlassOnKeyguard": false,
+    "preserveKeyguardClock": true,
+    "preserveUdfpsLayer": true,
+    "zeroBlurOnDoze": true
+  }
+}

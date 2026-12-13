@@ -1,0 +1,16 @@
+{
+  "id": "coloros-liquid-glass",
+  "name": "ColorOS · Liquid Glass",
+  "version": 1,
+  "engineMinVersion": 1,
+  "capabilities": [
+    "archetype.layout.v1",
+    "motion.vm.v1",
+    "editor.properties.v1",
+    "system.glass.v1",
+    "system.qs_panel.v1",
+    "system.notifications.v1"
+  ],
+  "author": "AuroraAOSP",
+  "license": "Apache-2.0"
+}

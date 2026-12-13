@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "style": "coloros_glass",
+  "cornerRadiusDp": 24.0,
+  "borderWidthDp": 0.85,
+  "borderColor": "#4DFFFFFF",
+  "accentStripeWidthDp": 0.0,
+  "accentColor": "#FF2E7CF6",
+  "cardAlphaScale": 0.28,
+  "useRealSceneGlass": true,
+  "regionGlassShader": "shaders/coloros_hyperlight_glass.agsl",
+  "disableGlassOnAod": true,
+  "disableGlassOnKeyguard": false
+}

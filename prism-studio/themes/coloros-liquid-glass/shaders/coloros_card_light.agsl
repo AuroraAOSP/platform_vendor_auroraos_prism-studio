@@ -1,0 +1,31 @@
+// AuroraAOSP Prism Theme-Embedded Card Surface Shader: ColorOS Directional Specular Light
+// Composites top-left directional highlight & rim sheen over the Compose card content.
+uniform shader content;
+uniform float2 resolution;
+uniform float corner;
+uniform float press;
+uniform float4 accentColor;
+
+float sdRoundBox(float2 p, float2 b, float r) {
+    float2 q = abs(p) - b + r;
+    return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
+}
+
+half4 main(float2 fragCoord) {
+    half4 base = content.eval(fragCoord);
+    float2 sz = max(resolution, float2(2.0));
+    float2 halfSz = sz * 0.5;
+    float r = clamp(corner, 0.0, min(halfSz.x, halfSz.y));
+    float sdf = sdRoundBox(fragCoord - halfSz, halfSz, r);
+    if (sdf > 1.0) return base;
+
+    float2 uv = fragCoord / sz;
+    float rim = exp(-abs(sdf) / 2.2);
+    float diag = clamp(1.0 - (uv.x * 0.62 + uv.y * 0.78), 0.0, 1.0);
+    float sheen = pow(diag, 2.2) * (0.10 + 0.08 * press);
+    float rimLight = rim * (0.20 + 0.24 * diag + 0.12 * press);
+
+    half3 hi = mix(half3(1.0), half3(accentColor.rgb), half(0.22 * press));
+    half3 outRgb = clamp(base.rgb + hi * half(rimLight + sheen), half3(0.0), half3(1.0));
+    return half4(outRgb, base.a);
+}

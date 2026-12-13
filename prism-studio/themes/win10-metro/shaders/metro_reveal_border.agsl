@@ -1,0 +1,18 @@
+// AuroraAOSP Prism Theme-Embedded Card Surface Shader: Windows 10 Mobile Metro Reveal Border
+// Zero backdrop sampling (0 BlurRegions); composites crisp hairline + active accent glow over content.
+uniform shader content;
+uniform float2 resolution;
+uniform float corner;
+uniform float press;
+uniform float4 accentColor;
+
+half4 main(float2 fragCoord) {
+    half4 base = content.eval(fragCoord);
+    float2 sz = max(resolution, float2(2.0));
+    float dEdge = min(min(fragCoord.x, sz.x - fragCoord.x), min(fragCoord.y, sz.y - fragCoord.y));
+    float borderMask = 1.0 - smoothstep(0.5, 1.8, dEdge);
+    float sheen = clamp(1.0 - fragCoord.y / sz.y, 0.0, 1.0) * 0.08 * press;
+    half3 hi = mix(half3(1.0), half3(accentColor.rgb), half(0.35 * press));
+    half alpha = half(clamp(borderMask * (0.16 + 0.34 * press) + sheen, 0.0, 0.65));
+    return half4(mix(base.rgb, hi, alpha), base.a);
+}

@@ -1,0 +1,107 @@
+// AuroraAOSP Prism Theme-Embedded SurfaceFlinger Region Glass Engine (ColorOS Liquid Glass)
+// Exact ABI match for AuroraAOSP SkiaRenderEngine.cpp v2 (160 bytes = 10 x float4, magic=170184.0)
+uniform shader inLayer;
+uniform float4 regionRect;  // (left, top, width, height) written per-region by SkiaRenderEngine
+uniform float4 regionMeta;  // (cornerRadiusPx, alpha, blurRadiusPx, styleMode)
+uniform float4 optics;      // (refractionAmountPx NEGATIVE, refractionHeightPx, depthEffect, chromatic)
+uniform float4 lightSat;    // (cos(angle), sin(angle), saturation, brightness)
+uniform float4 tintColor;   // (tintR, tintG, tintB, tintA)
+uniform float4 hlCore;      // (softGlow, reflection, directionalLight, burn)
+uniform float4 hlBorder;    // (edgeHighlight, borderThicknessPx, dynamicBorder, innerTintA)
+uniform float4 innerTint;   // (innerR, innerG, innerB, innerA)
+uniform float4 misc;        // (darkMode 0/1, normalWidthPx, bloomWidthPx, blendStrength)
+uniform float4 reserved;
+
+float sdRoundedRect(float2 coord, float2 halfSize, float radius) {
+    float2 cornerCoord = abs(coord) - (halfSize - float2(radius));
+    float outside = length(max(cornerCoord, 0.0)) - radius;
+    float inside = min(max(cornerCoord.x, cornerCoord.y), 0.0);
+    return outside + inside;
+}
+
+float2 gradSdRoundedRect(float2 coord, float2 halfSize, float radius) {
+    float2 cornerCoord = abs(coord) - (halfSize - float2(radius));
+    float2 sgn = float2(coord.x >= 0.0 ? 1.0 : -1.0, coord.y >= 0.0 ? 1.0 : -1.0);
+    if (cornerCoord.x >= 0.0 || cornerCoord.y >= 0.0) {
+        float2 clamped = max(cornerCoord, 0.0);
+        float len = length(clamped);
+        return sgn * (len > 0.0001 ? (clamped / len) : float2(0.0, 1.0));
+    } else {
+        float gradX = step(cornerCoord.y, cornerCoord.x);
+        return sgn * float2(gradX, 1.0 - gradX);
+    }
+}
+
+float lensProfile(float x) {
+    float c = clamp(x, 0.0, 0.9995);
+    return 1.0 - sqrt(1.0 - c * c);
+}
+
+half4 main(float2 coord) {
+    float2 origin = regionRect.xy;
+    float2 size = max(regionRect.zw, float2(2.0));
+    float2 halfSize = max(size * 0.5, float2(1.0));
+    float radius = min(regionMeta.x, min(halfSize.x, halfSize.y));
+
+    float refractionAmount = optics.x;
+    float refractionHeight = clamp(optics.y, 4.0, min(halfSize.x, halfSize.y) * 0.92);
+    float depthEffect = clamp(optics.z, 0.0, 1.0);
+    float chromatic = clamp(optics.w, 0.0, 1.0);
+
+    float2 lightNormal = normalize(lightSat.xy);
+    float saturation = lightSat.z;
+    float brightness = lightSat.w;
+
+    float2 centeredCoord = (coord - origin) - halfSize;
+    float sd = sdRoundedRect(centeredCoord, halfSize, radius);
+    float gradRadius = min(radius * 1.45, min(halfSize.x, halfSize.y));
+    float2 sdGrad = gradSdRoundedRect(centeredCoord, halfSize, gradRadius);
+    float insideDist = max(-sd, 0.0);
+
+    float2 sampleCoord = coord;
+    float displacement = 0.0;
+    float2 radial = length(centeredCoord) > 0.001
+        ? (centeredCoord / length(centeredCoord)) : float2(0.0, -1.0);
+    float2 rawGrad = sdGrad + depthEffect * radial;
+    float2 refractGrad = length(rawGrad) > 0.0001 ? normalize(rawGrad) : sdGrad;
+    if (-sd < refractionHeight && abs(refractionAmount) >= 0.1) {
+        displacement = lensProfile(1.0 - insideDist / refractionHeight) * refractionAmount;
+        sampleCoord = coord + displacement * refractGrad;
+    }
+
+    // 3-band spectral chromatic dispersion along the curved ColorOS liquid meniscus
+    half4 backdrop;
+    if (chromatic > 0.002 && abs(displacement) > 0.2) {
+        float dispScale = chromatic * 0.85;
+        float2 disp = displacement * refractGrad * dispScale;
+        half4 rS = inLayer.eval(sampleCoord + disp);
+        half4 gS = inLayer.eval(sampleCoord);
+        half4 bS = inLayer.eval(sampleCoord - disp);
+        backdrop = half4(rS.r, gS.g, bS.b, gS.a);
+    } else {
+        backdrop = inLayer.eval(sampleCoord);
+    }
+
+    float3 color = float3(backdrop.rgb);
+    float luma = dot(color, float3(0.2126, 0.7152, 0.0722));
+    color = mix(float3(luma), color, saturation);
+    color = clamp(color * brightness, float3(0.0), float3(1.0));
+
+    // Soft ColorOS glass body tint + subtle top-edge caustic lift
+    float2 normPos = centeredCoord / max(halfSize, float2(1.0));
+    float topCaustic = clamp(1.0 - (normPos.y + 1.0) * 0.55, 0.0, 1.0);
+    color = mix(color, float3(tintColor.rgb), clamp(tintColor.a, 0.0, 0.65));
+    color += float3(0.065 * hlCore.x * topCaustic);
+
+    // Dual-lobe directional specular rim (Adreno-safe pow guards)
+    float normalWidth = max(misc.y, 1.2);
+    float rim = 1.0 - smoothstep(0.0, normalWidth * 1.45, insideDist);
+    float d1 = max(dot(sdGrad, lightNormal), 0.0);
+    float d2 = max(dot(sdGrad, -lightNormal), 0.0);
+    float lobe1 = (d1 > 0.0001 ? pow(d1, 1.35) : 0.0) * 0.72;
+    float lobe2 = (d2 > 0.0001 ? pow(d2, 2.2) : 0.0) * 0.28;
+    float rimSpec = clamp(hlCore.z, 0.0, 1.0) * rim * (0.22 + lobe1 + lobe2);
+    color += float3(rimSpec);
+
+    return half4(half3(clamp(color, float3(0.0), float3(1.0))), half(1.0));
+}

@@ -1,0 +1,102 @@
+// SPDX-License-Identifier: Apache-2.0
+// Standalone Kyant0 Liquid Glass AGSL shader for PrismEngine card surfaces.
+// Runs strictly inside Android RuntimeShader GPU pixel sandbox (zero system glass backend).
+
+uniform shader content;
+uniform float2 resolution;
+uniform float corner;
+uniform float press;
+uniform float4 accentColor;
+
+float sdRoundedRect(float2 coord, float2 halfSize, float radius) {
+    float2 cornerCoord = abs(coord) - (halfSize - float2(radius));
+    float outside = length(max(cornerCoord, 0.0)) - radius;
+    float inside = min(max(cornerCoord.x, cornerCoord.y), 0.0);
+    return outside + inside;
+}
+
+float2 gradSdRoundedRect(float2 coord, float2 halfSize, float radius) {
+    float2 cornerCoord = abs(coord) - (halfSize - float2(radius));
+    if (cornerCoord.x >= 0.0 || cornerCoord.y >= 0.0) {
+        float2 m = max(cornerCoord, 0.0);
+        float len = length(m);
+        return len > 0.0001 ? sign(coord) * (m / len) : float2(0.0, -1.0);
+    } else {
+        float gradX = step(cornerCoord.y, cornerCoord.x);
+        return sign(coord) * float2(gradX, 1.0 - gradX);
+    }
+}
+
+float circleMap(float x) {
+    float c = clamp(x, 0.0, 0.9995);
+    return 1.0 - sqrt(1.0 - c * c);
+}
+
+half4 main(float2 coord) {
+    float2 size = max(resolution, float2(2.0));
+    float2 halfSize = size * 0.5;
+    float radius = clamp(corner, 4.0, min(halfSize.x, halfSize.y));
+    float refractionHeight = min(14.0, min(halfSize.x, halfSize.y) * 0.45);
+    float refractionAmount = 3.2 + press * 1.4;
+    float chromaticAberration = 0.16 + press * 0.08;
+    float edgeHighlight = 0.42 + press * 0.18;
+    float saturation = 1.18;
+
+    float2 centeredCoord = coord - halfSize;
+    float sd = sdRoundedRect(centeredCoord, halfSize, radius);
+    if (sd > 0.5) {
+        return content.eval(coord);
+    }
+
+    float gradRadius = min(radius * 1.35, min(halfSize.x, halfSize.y));
+    float2 sdGrad = gradSdRoundedRect(centeredCoord, halfSize, gradRadius);
+
+    half4 color;
+    if (-sd >= refractionHeight) {
+        // Keep card interior text and icons razor sharp
+        color = content.eval(coord);
+    } else {
+        float clampedSd = min(sd, 0.0);
+        float d = circleMap(1.0 - -clampedSd / max(refractionHeight, 1.0)) * refractionAmount;
+        float centerLen = length(centeredCoord);
+        float2 radial = centerLen > 0.001 ? (centeredCoord / centerLen) : float2(0.0, -1.0);
+        float2 grad = normalize(sdGrad + 0.35 * radial);
+        float2 refractedCoord = clamp(coord + d * grad, float2(0.0), size - 1.0);
+
+        if (d > 0.35) {
+            float dispersion = chromaticAberration * ((centeredCoord.x * centeredCoord.y) / max(halfSize.x * halfSize.y, 1.0));
+            float2 disp = d * grad * dispersion;
+            half4 red    = content.eval(clamp(refractedCoord + disp, float2(0.0), size - 1.0));
+            half4 orange = content.eval(clamp(refractedCoord + disp * 0.667, float2(0.0), size - 1.0));
+            half4 yellow = content.eval(clamp(refractedCoord + disp * 0.333, float2(0.0), size - 1.0));
+            half4 green  = content.eval(refractedCoord);
+            half4 cyan   = content.eval(clamp(refractedCoord - disp * 0.333, float2(0.0), size - 1.0));
+            half4 blue   = content.eval(clamp(refractedCoord - disp * 0.667, float2(0.0), size - 1.0));
+            half4 purple = content.eval(clamp(refractedCoord - disp, float2(0.0), size - 1.0));
+
+            color.r = (red.r + orange.r + yellow.r) / half(3.5) + purple.r / half(7.0);
+            color.g = orange.g / half(7.0) + (yellow.g + green.g + cyan.g) / half(3.5);
+            color.b = (cyan.b + blue.b + purple.b) / half(3.0);
+            color.a = (red.a + orange.a + yellow.a + green.a + cyan.a + blue.a + purple.a) / half(7.0);
+        } else {
+            color = content.eval(refractedCoord);
+        }
+    }
+
+    // Subtle vibrancy lift + luminous diagonal liquid sheen
+    half lum = dot(color.rgb, half3(0.213, 0.715, 0.072));
+    color.rgb = clamp(mix(half3(lum), color.rgb, half(saturation)), half3(0.0), half3(1.0));
+
+    // Kyant0 45-degree specular rim + opposite back-bevel reflection
+    float insideDist = max(-sd, 0.0);
+    float rimMask = 1.0 - smoothstep(0.0, 2.4, insideDist);
+    float innerGlowMask = (1.0 - smoothstep(0.0, refractionHeight, insideDist)) * 0.09;
+    float2 lightNormal = normalize(float2(-0.7071, -0.7071));
+    float hDot = dot(sdGrad, lightNormal);
+    float specRim = pow(abs(hDot), 2.0) * edgeHighlight * rimMask;
+    float topSheen = clamp(-sdGrad.y, 0.0, 1.0) * innerGlowMask;
+
+    half3 glassTint = mix(half3(1.0), half3(accentColor.rgb), half(0.18));
+    color.rgb = clamp(color.rgb + glassTint * half(specRim + topSheen), half3(0.0), half3(1.0));
+    return color;
+}

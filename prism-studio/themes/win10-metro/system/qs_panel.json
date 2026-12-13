@@ -1,0 +1,48 @@
+{
+  "enabled": true,
+  "layoutMode": "win10_metro",
+  "qqsColumns": 4,
+  "tiles": {
+    "columns": 4,
+    "gapDp": 4.0,
+    "cornerRadiusDp": 0.0,
+    "activeColor": "#FF0078D7",
+    "inactiveColor": "#FF1F1F1F",
+    "borderColor": "#33FFFFFF",
+    "borderWidthDp": 1.0,
+    "showLabels": true
+  },
+  "surface": {
+    "useRegionGlass": false,
+    "cardCornerRadiusDp": 0.0,
+    "sliderCornerRadiusDp": 0.0,
+    "backdropScrimColor": "#EB000000"
+  },
+  "motion": {
+    "pressScale": 0.96,
+    "pressTiltDeg": 5.5,
+    "cascadeMotion": false
+  },
+  "renderEngine": {
+    "mode": "metro_flat",
+    "regionGlassShader": null,
+    "cardSurfaceShader": "shaders/metro_reveal_border.agsl",
+    "edgeSweepShader": null,
+    "blurRadiusDp": 0.0,
+    "useRealSceneGlass": false
+  },
+  "footer": {
+    "style": "metro_links",
+    "showSettings": true,
+    "showPower": true,
+    "showEdit": true,
+    "showExpandToggle": true
+  },
+  "lockscreenCompat": {
+    "disableGlassOnAod": true,
+    "disableGlassOnKeyguard": true,
+    "preserveKeyguardClock": true,
+    "preserveUdfpsLayer": true,
+    "zeroBlurOnDoze": true
+  }
+}

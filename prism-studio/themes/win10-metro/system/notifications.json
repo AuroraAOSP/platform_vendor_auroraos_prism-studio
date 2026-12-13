@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "style": "metro_flat",
+  "cornerRadiusDp": 0.0,
+  "borderWidthDp": 1.0,
+  "borderColor": "#38FFFFFF",
+  "accentStripeWidthDp": 3.0,
+  "accentColor": "#FF0078D7",
+  "cardAlphaScale": 0.94,
+  "useRealSceneGlass": false,
+  "regionGlassShader": null,
+  "disableGlassOnAod": true,
+  "disableGlassOnKeyguard": true
+}

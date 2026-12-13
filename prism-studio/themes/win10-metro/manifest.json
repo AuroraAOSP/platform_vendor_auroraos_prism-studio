@@ -8,7 +8,9 @@
     "motion.vm.v1",
     "editor.properties.v1",
     "system.lockscreen.v1",
-    "system.motion.v1"
+    "system.motion.v1",
+    "system.qs_panel.v1",
+    "system.notifications.v1"
   ],
   "author": "PrismEngine",
   "license": "Apache-2.0"

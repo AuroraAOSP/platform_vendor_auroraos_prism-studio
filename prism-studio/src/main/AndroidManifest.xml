@@ -29,6 +29,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".LockscreenStudioActivity"
+            android:exported="true"
+            android:label="锁屏画廊"
+            android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="org.auroraaosp.action.LOCKSCREEN_STUDIO" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
         <receiver
             android:name=".PrismClockWidgetProvider"
             android:exported="true"

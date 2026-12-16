@@ -45,10 +45,15 @@ android_app {
     privileged: true,
     certificate: "platform",
     required: ["aurora_prism_host_permissions"],
+    kotlincflags: [
+        "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api",
+    ],
     optimize: {
         proguard_flags_files: ["prism-studio/proguard-rules.pro"],
     },
     static_libs: [
+        "aurora_prism_core",
+        "aurora_prism_runtime",
         "aurora_prism_importers",
         "aurora_prism_system_bridge",
         "androidx.activity_activity-compose",

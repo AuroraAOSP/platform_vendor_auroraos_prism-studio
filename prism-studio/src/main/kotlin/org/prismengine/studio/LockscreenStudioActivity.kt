@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -36,21 +37,26 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -64,7 +70,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -74,6 +82,10 @@ import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.prismengine.bridge.PrismSystemBridge
 import org.prismengine.core.BaselineMd3eArchetype
 import org.prismengine.core.resolvePrismColorScheme
@@ -89,6 +101,7 @@ import org.prismengine.runtime.SystemGlassSpec
  * Integrates:
  * - Penguin / Dynamic clock style, typography, depth-layer toggle, and liquid-glass optics
  * - 4-slot lockscreen widget capsule bar (enable, style, slot picker, up/down reordering)
+ * - Custom lockscreen signature (text, style, position, AOD visibility, quick presets)
  * - Bottom-left / bottom-right corner shortcut configuration & long-press lockscreen edit
  * - Live AOD & new-notification edge breathing light preview (following `.prism` tokens,
  *   notification accent, wallpaper accent, or custom color)
@@ -115,16 +128,19 @@ class LockscreenStudioActivity : ComponentActivity() {
 private enum class StudioTab(val label: String, val glyph: String) {
     CLOCK_GLASS("时钟与玻璃", "✦"),
     WIDGETS("小组件", "◫"),
+    SIGNATURE("自定义签名", "✎"),
     SHORTCUTS("快捷方式", "◎"),
     EDGE_LIGHT("边缘光效", "◈"),
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LockscreenStudioRoot(
     bridge: PrismSystemBridge,
     onClose: () -> Unit,
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val updates = remember(context.applicationContext) {
         PrismThemePublication.observe(context.applicationContext)
     }
@@ -139,11 +155,18 @@ private fun LockscreenStudioRoot(
     val prismColors = resolvePrismColorScheme(appearance)
 
     var config by remember { mutableStateOf(AuroraLockscreenContract.read(context.contentResolver)) }
-    var glass by remember { mutableStateOf(runCatching { bridge.readActiveGlass() }.getOrDefault(SystemGlassSpec())) }
+    var glass by remember { mutableStateOf(SystemGlassSpec()) }
     var statusMessage by remember { mutableStateOf<String?>(null) }
     var aodPreview by rememberSaveable { mutableStateOf(false) }
     var pulseNonce by remember { mutableIntStateOf(0) }
     var activeTab by rememberSaveable { mutableStateOf(StudioTab.CLOCK_GLASS) }
+
+    // Load glass spec off the main thread
+    LaunchedEffect(bridge) {
+        glass = withContext(Dispatchers.IO) {
+            runCatching { bridge.readActiveGlass() }.getOrDefault(SystemGlassSpec())
+        }
+    }
 
     // Keep state synchronized with external Settings / SystemUI edits via ContentObserver
     DisposableEffect(context.applicationContext) {
@@ -163,11 +186,23 @@ private fun LockscreenStudioRoot(
         }
     }
 
-    fun updateGlass(transform: (SystemGlassSpec) -> SystemGlassSpec) {
+    fun persistGlassAsync(spec: SystemGlassSpec) {
+        scope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching { bridge.writeActiveGlass(spec) }.getOrDefault(false)
+            }
+            statusMessage = if (ok) "液态玻璃参数已实时同步" else "已更新预览（写入 glass.json 需系统权限）"
+        }
+    }
+
+    fun updateGlassImmediate(transform: (SystemGlassSpec) -> SystemGlassSpec) {
         val next = transform(glass)
         glass = next
-        val ok = runCatching { bridge.writeActiveGlass(next) }.getOrDefault(false)
-        statusMessage = if (ok) "液态玻璃参数已实时同步" else "已更新预览（写入 glass.json 需系统权限）"
+        persistGlassAsync(next)
+    }
+
+    fun previewGlassOnly(transform: (SystemGlassSpec) -> SystemGlassSpec) {
+        glass = transform(glass)
     }
 
     MaterialTheme(colorScheme = prismColors) {
@@ -179,7 +214,8 @@ private fun LockscreenStudioRoot(
                 modifier = Modifier
                     .fillMaxSize()
                     .statusBarsPadding()
-                    .navigationBarsPadding(),
+                    .navigationBarsPadding()
+                    .imePadding(),
             ) {
                 // Top Bar
                 Row(
@@ -273,7 +309,12 @@ private fun LockscreenStudioRoot(
                                     AuroraLockscreenContract.KEY_CLOCK_STYLE,
                                     style,
                                 )
-                                config = config.copy(clockStyle = style)
+                                AuroraLockscreenContract.writeBool(
+                                    context,
+                                    AuroraLockscreenContract.KEY_CLOCK_ENABLED,
+                                    true,
+                                )
+                                config = config.copy(clockEnabled = true, clockStyle = style)
                             },
                             onClockFont = { font ->
                                 AuroraLockscreenContract.writeString(
@@ -291,7 +332,14 @@ private fun LockscreenStudioRoot(
                                 )
                                 config = config.copy(clockDepthEnabled = depth)
                             },
-                            onUpdateGlass = ::updateGlass,
+                            onGlassToggle = ::updateGlassImmediate,
+                            onGlassPreview = ::previewGlassOnly,
+                            onGlassCommit = { persistGlassAsync(glass) },
+                            onResetAll = {
+                                AuroraLockscreenContract.resetToDefaults(context)
+                                config = AuroraLockscreenContract.read(context.contentResolver)
+                                statusMessage = "已恢复全部锁屏默认配置"
+                            },
                         )
 
                         StudioTab.WIDGETS -> WidgetsPanel(
@@ -320,6 +368,63 @@ private fun LockscreenStudioRoot(
                                     serialized,
                                 )
                                 config = config.copy(widgetSlots = AuroraLockscreenContract.parseSlots(serialized))
+                            },
+                        )
+
+                        StudioTab.SIGNATURE -> SignaturePanel(
+                            config = config,
+                            onEnabled = { enabled ->
+                                AuroraLockscreenContract.writeBool(
+                                    context,
+                                    AuroraLockscreenContract.KEY_SIGNATURE_ENABLED,
+                                    enabled,
+                                )
+                                config = config.copy(signatureEnabled = enabled)
+                            },
+                            onTextChanged = { raw ->
+                                val trimmed = raw.take(AuroraLockscreenContract.MAX_SIGNATURE_LENGTH)
+                                val sanitized = AuroraLockscreenContract.sanitizeSignature(trimmed)
+                                AuroraLockscreenContract.writeString(
+                                    context,
+                                    AuroraLockscreenContract.KEY_SIGNATURE_TEXT,
+                                    sanitized,
+                                )
+                                val autoEnable = sanitized.isNotEmpty() || config.signatureEnabled
+                                if (sanitized.isNotEmpty() && !config.signatureEnabled) {
+                                    AuroraLockscreenContract.writeBool(
+                                        context,
+                                        AuroraLockscreenContract.KEY_SIGNATURE_ENABLED,
+                                        true,
+                                    )
+                                }
+                                config = config.copy(
+                                    signatureEnabled = autoEnable,
+                                    signatureText = trimmed,
+                                )
+                            },
+                            onStyle = { style ->
+                                AuroraLockscreenContract.writeString(
+                                    context,
+                                    AuroraLockscreenContract.KEY_SIGNATURE_STYLE,
+                                    style,
+                                )
+                                config = config.copy(signatureStyle = style)
+                            },
+                            onPosition = { position ->
+                                AuroraLockscreenContract.writeString(
+                                    context,
+                                    AuroraLockscreenContract.KEY_SIGNATURE_POSITION,
+                                    position,
+                                )
+                                config = config.copy(signaturePosition = position)
+                            },
+                            onShowAod = { showAod ->
+                                AuroraLockscreenContract.writeBool(
+                                    context,
+                                    AuroraLockscreenContract.KEY_SIGNATURE_SHOW_AOD,
+                                    showAod,
+                                )
+                                config = config.copy(signatureShowAod = showAod)
                             },
                         )
 
@@ -427,8 +532,16 @@ private fun LockscreenPreviewStage(
         val start = withFrameNanos { it }
         while (true) {
             val now = withFrameNanos { it }
-            val sec = (now - start) / 1_000_000_000f
-            phase = sec
+            phase = (now - start) / 1_000_000_000f
+        }
+    }
+
+    // Live clock refresh every 15s
+    var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(15_000L)
+            nowMillis = System.currentTimeMillis()
         }
     }
 
@@ -439,13 +552,18 @@ private fun LockscreenPreviewStage(
         else -> Color(config.edgeLightCustomColor)
     }
 
-    val timeStr = remember { SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date()) }
-    val dateStr = remember { SimpleDateFormat("M月d日 EEEE", Locale.getDefault()).format(Date()) }
+    val timeStr = remember(nowMillis) {
+        SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(nowMillis))
+    }
+    val dateStr = remember(nowMillis) {
+        SimpleDateFormat("M月d日 EEEE", Locale.getDefault()).format(Date(nowMillis))
+    }
+    val showSignature = config.hasVisibleSignature && (!aodPreview || config.signatureShowAod)
     val shape = RoundedCornerShape(28.dp)
 
     Box(
         modifier = modifier
-            .height(280.dp)
+            .height(292.dp)
             .clip(shape)
             .background(
                 if (aodPreview) {
@@ -516,35 +634,46 @@ private fun LockscreenPreviewStage(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 18.dp, vertical = 16.dp),
+                .padding(horizontal = 18.dp, vertical = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            if (showSignature && config.signaturePosition == "above_clock") {
+                SignaturePreviewBadge(
+                    text = config.effectiveSignatureText,
+                    style = config.signatureStyle,
+                    aodPreview = aodPreview,
+                    accentColor = prismTokenColor,
+                )
+                Spacer(Modifier.height(4.dp))
+            }
+
             Text(
                 text = dateStr,
                 color = Color.White.copy(alpha = if (aodPreview) 0.55f else 0.86f),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(2.dp))
 
-            // Penguin / Dynamic Clock Preview
+            // Penguin / Dynamic Clock Preview (respects clockEnabled)
+            val effectiveStyle = if (config.clockEnabled) config.clockStyle else "minimal"
             val fontFamily = when (config.clockFont) {
                 "serif" -> FontFamily.Serif
                 "mono" -> FontFamily.Monospace
                 else -> FontFamily.SansSerif
             }
-            val clockSize = when (config.clockStyle) {
-                "bold" -> 60.sp
-                "minimal" -> 44.sp
-                "editorial" -> 54.sp
-                else -> 52.sp
+            val clockSize = when (effectiveStyle) {
+                "bold" -> 58.sp
+                "minimal" -> 42.sp
+                "editorial" -> 52.sp
+                else -> 50.sp
             }
-            val clockWeight = when (config.clockStyle) {
+            val clockWeight = when (effectiveStyle) {
                 "bold" -> FontWeight.Black
                 "minimal" -> FontWeight.Light
                 else -> FontWeight.SemiBold
             }
-            val glassClockTint = if (!aodPreview && glass.enabled && glass.lock) {
+            val glassClockTint = if (!aodPreview && config.clockEnabled && glass.enabled && glass.lock) {
                 Color.White.copy(alpha = 0.78f)
             } else if (aodPreview) {
                 Color.White.copy(alpha = 0.65f)
@@ -552,24 +681,24 @@ private fun LockscreenPreviewStage(
                 Color.White
             }
 
-            if (config.clockStyle == "vertical") {
+            if (effectiveStyle == "vertical") {
                 val parts = timeStr.split(":")
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = parts.getOrElse(0) { "12" },
                         color = glassClockTint,
-                        fontSize = 42.sp,
+                        fontSize = 38.sp,
                         fontFamily = fontFamily,
                         fontWeight = FontWeight.Bold,
-                        lineHeight = 42.sp,
+                        lineHeight = 38.sp,
                     )
                     Text(
                         text = parts.getOrElse(1) { "00" },
                         color = glassClockTint.copy(alpha = 0.85f),
-                        fontSize = 42.sp,
+                        fontSize = 38.sp,
                         fontFamily = fontFamily,
                         fontWeight = FontWeight.Bold,
-                        lineHeight = 42.sp,
+                        lineHeight = 38.sp,
                     )
                 }
             } else {
@@ -583,7 +712,7 @@ private fun LockscreenPreviewStage(
                 )
             }
 
-            if (!aodPreview && glass.enabled && glass.lock) {
+            if (!aodPreview && config.clockEnabled && glass.enabled && glass.lock) {
                 Text(
                     text = "液态玻璃字形 · blur ${glass.blurRadiusDp.roundToInt()}dp · 折射 ${glass.refraction}",
                     color = Color.White.copy(alpha = 0.62f),
@@ -591,14 +720,14 @@ private fun LockscreenPreviewStage(
                 )
             }
 
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(8.dp))
 
             // 4-Slot Lockscreen Widgets Bar Preview
             if (config.widgetsEnabled) {
                 val activeSlots = config.widgetSlots.filter { it != "none" }
                 if (activeSlots.isNotEmpty()) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         activeSlots.forEach { slotId ->
@@ -624,7 +753,7 @@ private fun LockscreenPreviewStage(
                                     .clip(capsuleShape)
                                     .background(bgColor)
                                     .border(1.dp, borderColor, capsuleShape)
-                                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                                    .padding(horizontal = 9.dp, vertical = 5.dp),
                             ) {
                                 Text(
                                     text = "${widgetGlyph(slotId)} ${widgetShortSample(slotId)}",
@@ -638,9 +767,19 @@ private fun LockscreenPreviewStage(
                 }
             }
 
+            if (showSignature && config.signaturePosition == "below_widgets") {
+                Spacer(Modifier.height(8.dp))
+                SignaturePreviewBadge(
+                    text = config.effectiveSignatureText,
+                    style = config.signatureStyle,
+                    aodPreview = aodPreview,
+                    accentColor = prismTokenColor,
+                )
+            }
+
             Spacer(Modifier.weight(1f))
 
-            // Bottom Corner Shortcuts Preview
+            // Bottom Corner Shortcuts + Bottom Hint / Signature Preview
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -650,17 +789,88 @@ private fun LockscreenPreviewStage(
                     shortcutId = config.shortcutLeft,
                     aodPreview = aodPreview,
                 )
-                Text(
-                    text = if (config.longPressEdit) "长按锁屏空白区可编辑" else "长按编辑已关闭",
-                    color = Color.White.copy(alpha = if (aodPreview) 0.3f else 0.58f),
-                    fontSize = 10.sp,
-                )
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 8.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (showSignature && config.signaturePosition == "bottom_hint") {
+                        SignaturePreviewBadge(
+                            text = config.effectiveSignatureText,
+                            style = config.signatureStyle,
+                            aodPreview = aodPreview,
+                            accentColor = prismTokenColor,
+                        )
+                    } else {
+                        Text(
+                            text = if (config.longPressEdit) "长按锁屏空白区可编辑" else "长按编辑已关闭",
+                            color = Color.White.copy(alpha = if (aodPreview) 0.3f else 0.58f),
+                            fontSize = 10.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
                 ShortcutBadgePreview(
                     shortcutId = config.shortcutRight,
                     aodPreview = aodPreview,
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun SignaturePreviewBadge(
+    text: String,
+    style: String,
+    aodPreview: Boolean,
+    accentColor: Color,
+) {
+    val pillShape = RoundedCornerShape(999.dp)
+    val display = when (style) {
+        "italic_quote" -> "“ $text ”"
+        else -> text
+    }
+    val textColor = Color.White.copy(alpha = if (aodPreview) 0.62f else 0.92f)
+    val bgModifier = when {
+        aodPreview && style == "glass_pill" -> Modifier
+            .clip(pillShape)
+            .border(1.dp, Color.White.copy(alpha = 0.25f), pillShape)
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+        !aodPreview && style == "glass_pill" -> Modifier
+            .clip(pillShape)
+            .background(Color.White.copy(alpha = 0.16f))
+            .border(1.dp, Color.White.copy(alpha = 0.32f), pillShape)
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+        else -> Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+    }
+
+    Row(
+        modifier = bgModifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        if (style == "accent_dot") {
+            Box(
+                modifier = Modifier
+                    .size(6.dp)
+                    .clip(CircleShape)
+                    .background(if (aodPreview) Color.White.copy(alpha = 0.5f) else accentColor),
+            )
+        }
+        Text(
+            text = display,
+            color = textColor,
+            fontSize = 12.sp,
+            fontStyle = if (style == "italic_quote") FontStyle.Italic else FontStyle.Normal,
+            fontFamily = if (style == "italic_quote") FontFamily.Serif else FontFamily.SansSerif,
+            fontWeight = if (style == "glass_pill") FontWeight.Medium else FontWeight.Normal,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -701,7 +911,10 @@ private fun ClockAndGlassPanel(
     onClockStyle: (String) -> Unit,
     onClockFont: (String) -> Unit,
     onClockDepth: (Boolean) -> Unit,
-    onUpdateGlass: ((SystemGlassSpec) -> SystemGlassSpec) -> Unit,
+    onGlassToggle: ((SystemGlassSpec) -> SystemGlassSpec) -> Unit,
+    onGlassPreview: ((SystemGlassSpec) -> SystemGlassSpec) -> Unit,
+    onGlassCommit: () -> Unit,
+    onResetAll: () -> Unit,
 ) {
     SectionCard(title = "Penguin / 灵动时钟") {
         ToggleRow("启用灵动时钟样式", "与系统设置「灵动时钟」卡片实时双向同步", config.clockEnabled, onClockEnabled)
@@ -727,7 +940,7 @@ private fun ClockAndGlassPanel(
             "锁屏时钟字形液态玻璃",
             "仅对时钟字形渲染折射高光，无多余背板",
             glass.enabled && glass.lock,
-            { enabled -> onUpdateGlass { it.copy(enabled = if (enabled) true else it.enabled, lock = enabled) } },
+            { enabled -> onGlassToggle { it.copy(enabled = if (enabled) true else it.enabled, lock = enabled) } },
         )
         SliderRow(
             label = "后景高斯模糊",
@@ -735,7 +948,8 @@ private fun ClockAndGlassPanel(
             value = glass.blurRadiusDp,
             range = 0f..32f,
             enabled = glass.enabled && glass.lock,
-            onValueChange = { v -> onUpdateGlass { it.copy(blurRadiusDp = v.roundToInt().toFloat()) } },
+            onValueChange = { v -> onGlassPreview { it.copy(blurRadiusDp = v.roundToInt().toFloat()) } },
+            onValueChangeFinished = onGlassCommit,
         )
         SliderRow(
             label = "透镜折射强度",
@@ -743,7 +957,8 @@ private fun ClockAndGlassPanel(
             value = glass.refraction,
             range = 0f..1f,
             enabled = glass.enabled && glass.lock,
-            onValueChange = { v -> onUpdateGlass { it.copy(refraction = (v * 100f).roundToInt() / 100f) } },
+            onValueChange = { v -> onGlassPreview { it.copy(refraction = (v * 100f).roundToInt() / 100f) } },
+            onValueChangeFinished = onGlassCommit,
         )
         SliderRow(
             label = "光谱色散",
@@ -751,8 +966,15 @@ private fun ClockAndGlassPanel(
             value = glass.chromatic,
             range = 0f..0.30f,
             enabled = glass.enabled && glass.lock,
-            onValueChange = { v -> onUpdateGlass { it.copy(chromatic = (v * 100f).roundToInt() / 100f) } },
+            onValueChange = { v -> onGlassPreview { it.copy(chromatic = (v * 100f).roundToInt() / 100f) } },
+            onValueChangeFinished = onGlassCommit,
         )
+        OutlinedButton(
+            onClick = onResetAll,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text("↺ 恢复全部锁屏默认配置")
+        }
     }
 }
 
@@ -834,6 +1056,90 @@ private fun WidgetsPanel(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun SignaturePanel(
+    config: AuroraLockscreenContract.Config,
+    onEnabled: (Boolean) -> Unit,
+    onTextChanged: (String) -> Unit,
+    onStyle: (String) -> Unit,
+    onPosition: (String) -> Unit,
+    onShowAod: (Boolean) -> Unit,
+) {
+    val presets = listOf(
+        "Stay curious.",
+        "保持热爱，奔赴山海",
+        "Less is more.",
+        "AuroraAOSP · Prism",
+    )
+
+    SectionCard(title = "锁屏自定义签名") {
+        ToggleRow("启用锁屏签名", "在锁屏展示个性短句、座右铭或失物联系信息", config.signatureEnabled, onEnabled)
+        ToggleRow("AOD 息屏保持显示", "息屏时自动降级为低亮度单色并防烧屏微移", config.signatureShowAod, onShowAod)
+
+        OutlinedTextField(
+            value = config.signatureText,
+            onValueChange = { input ->
+                if (input.length <= AuroraLockscreenContract.MAX_SIGNATURE_LENGTH) {
+                    onTextChanged(input)
+                }
+            },
+            label = { Text("签名内容") },
+            placeholder = { Text("输入锁屏个性签名（最多 ${AuroraLockscreenContract.MAX_SIGNATURE_LENGTH} 字）") },
+            supportingText = {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text("支持最多两行展示")
+                    Text("${config.signatureText.length} / ${AuroraLockscreenContract.MAX_SIGNATURE_LENGTH}")
+                }
+            },
+            trailingIcon = {
+                if (config.signatureText.isNotEmpty()) {
+                    TextButton(onClick = { onTextChanged("") }) {
+                        Text("清空")
+                    }
+                }
+            },
+            maxLines = 2,
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        Text("灵感快捷填充", style = MaterialTheme.typography.labelLarge)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            presets.forEach { sample ->
+                FilterChip(
+                    selected = config.effectiveSignatureText == sample,
+                    onClick = { onTextChanged(sample) },
+                    label = { Text(sample) },
+                )
+            }
+        }
+    }
+
+    SectionCard(title = "签名样式与位置") {
+        Text("排版样式", style = MaterialTheme.typography.labelLarge)
+        ChipRow(
+            options = AuroraLockscreenContract.SIGNATURE_STYLES,
+            selected = config.signatureStyle,
+            labelOf = ::signatureStyleLabel,
+            onSelect = onStyle,
+        )
+        Text("显示位置", style = MaterialTheme.typography.labelLarge)
+        ChipRow(
+            options = AuroraLockscreenContract.SIGNATURE_POSITIONS,
+            selected = config.signaturePosition,
+            labelOf = ::signaturePositionLabel,
+            onSelect = onPosition,
+        )
     }
 }
 
@@ -990,6 +1296,7 @@ private fun SliderRow(
     range: ClosedFloatingPointRange<Float>,
     enabled: Boolean,
     onValueChange: (Float) -> Unit,
+    onValueChangeFinished: () -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
@@ -1006,6 +1313,7 @@ private fun SliderRow(
         Slider(
             value = value.coerceIn(range.start, range.endInclusive),
             onValueChange = onValueChange,
+            onValueChangeFinished = onValueChangeFinished,
             valueRange = range,
             enabled = enabled,
         )
@@ -1057,6 +1365,21 @@ private fun widgetStyleLabel(id: String): String = when (id) {
     "glass_capsule" -> "液态玻璃胶囊"
     "pill_outline" -> "描边胶囊"
     "minimal_mono" -> "极简透明"
+    else -> id
+}
+
+private fun signatureStyleLabel(id: String): String = when (id) {
+    "minimal" -> "极简文字"
+    "glass_pill" -> "液态玻璃胶囊"
+    "italic_quote" -> "斜体引言"
+    "accent_dot" -> "强调色圆点"
+    else -> id
+}
+
+private fun signaturePositionLabel(id: String): String = when (id) {
+    "below_widgets" -> "小组件下方"
+    "above_clock" -> "时钟上方"
+    "bottom_hint" -> "底部提示区"
     else -> id
 }
 
